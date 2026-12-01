@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student</title>
+</head>
+
+<body>
+    <h2 id="studentName"></h2>
+    <p>Grade: <span id="studentGrade"></span></p>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDPQ6g_fcpHKzcidg2Q8pPm-h_KnN9zuIM",
+            authDomain: "studentdatabase-1d9de.firebaseapp.com",
+            projectId: "studentdatabase-1d9de",
+            storageBucket: "studentdatabase-1d9de.firebasestorage.app",
+            messagingSenderId: "844947833662",
+            appId: "1:844947833662:web:40f315dbd9105335cd626f",
+            measurementId: "G-8GB13PWQMR"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        auth.onAuthStateChanged(async function(user) {
+
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection("students")
+                                         .doc(user.uid)
+                                         .get();
+
+                if (snapshot.exists) {
+                    document.getElementById("studentName")
+                        .textContent = snapshot.data().name;
+
+                    document.getElementById("studentGrade")
+                        .textContent = snapshot.data().grade;
+                } else {
+                    console.log("Student record not found.");
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+
+</html>
